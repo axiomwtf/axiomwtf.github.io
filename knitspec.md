@@ -1,6 +1,6 @@
 # knit Version Control Specification
 **Version:** 0.1.0
-**Ownership:** knit is owned by AXIOM ![Axiom Logo](./axiom.svg)
+**Ownership:** knit is owned by AXIOM
 **Status:** Specification draft.
 **License:** Apache-2.0
 **Last updated:** 2026-11-20

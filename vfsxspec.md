@@ -1,6 +1,6 @@
 # vfsx Format Specification
 **Version:** 0.2.0
-**Ownership:** vfsx is owned by AXIOM ![Axiom Logo](./axiom.svg)
+**Ownership:** vfsx is owned by AXIOM
 **Status:** Early development.
 **License:** Apache-2.0
 **Last updated:** 2026-11-20
