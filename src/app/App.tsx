@@ -1,63 +1,58 @@
-import { useLayoutEffect, type ComponentType, type ReactElement } from "react";
-import { Axiom64Page } from "../pages/Axiom64Page";
-import { DeprecatedPage } from "../pages/DeprecatedPage";
-import { HoneybunPage } from "../pages/HoneybunPage";
+import { useLayoutEffect } from "react";
+import { resolveRoute } from "../router/paths";
+import { useAppLocation } from "../router/router";
+import { Panorama, Controls } from "../components/Lookout";
 import { HomePage } from "../pages/HomePage";
-import { KnitPage } from "../pages/KnitPage";
 import { NotFoundPage } from "../pages/NotFoundPage";
-import { PolyPage } from "../pages/PolyPage";
-import { VfsxPage } from "../pages/VfsxPage";
-import { ZapprPage } from "../pages/ZapprPage";
-import { resolveRoute, type PageId } from "../router/paths";
-import { navigate, useAppLocation } from "../router/router";
+import { DeprecatedPage } from "../pages/DeprecatedPage";
+import { ToolPage } from "../pages/ToolPage";
 
-// Each page is its own component, so the router's key is the route itself.
-const PAGES: Record<PageId, ComponentType> = {
-  home: HomePage,
-  poly: PolyPage,
-  vfsx: VfsxPage,
-  knit: KnitPage,
-  honeybun: HoneybunPage,
-  zappr: ZapprPage,
-  axiom64: Axiom64Page,
-  deprecated: DeprecatedPage,
-};
-
-/** Replaces a legacy URL with its destination without adding a history entry. */
-function Redirect({ to }: { to: string }) {
-  useLayoutEffect(() => {
-    navigate(to, { replace: true });
-  }, [to]);
-  return null;
-}
-
-/**
- * The app shell. The grain, the island header and the page are the same on every
- * route. Only the page changes, and each page owns its own scroll behaviour.
- */
+const homeDescription = document.querySelector<HTMLMetaElement>(
+  'meta[name="description"]',
+)!;
+const intro = homeDescription.content;
 export function App() {
   const location = useAppLocation();
-  const resolution = resolveRoute(location.pathname);
-
-  let page: ReactElement;
-  if (resolution.kind === "page") {
-    const Page = PAGES[resolution.page];
-    page = <Page />;
-  } else if (resolution.kind === "redirect") {
-    page = <Redirect to={resolution.to} />;
-  } else {
-    page = <NotFoundPage />;
-  }
-
+  const route = resolveRoute(location.pathname);
+  const home = route.kind === "home";
+  useLayoutEffect(() => {
+    document.title =
+      route.kind === "tool"
+        ? route.tool.name + (route.spec ? " specification" : "") + " — Axiom"
+        : home
+          ? "Axiom — Independent software studio"
+          : route.kind === "deprecated"
+            ? "Archive — Axiom"
+            : "Page not found — Axiom";
+    homeDescription.content =
+      route.kind === "tool" ? route.tool.description : intro;
+  }, [location.pathname]);
+  useLayoutEffect(() => {
+    const hash = location.hash;
+    if (hash)
+      document
+        .getElementById(hash.slice(1))
+        ?.scrollIntoView({ behavior: "instant" });
+  }, []);
   return (
     <>
-      <div className="sc-grain" aria-hidden="true" />
-      <header className="island">
-        <a className="island__brand" href="#" aria-label="Axiom, back to top">
-          <span>axiom</span>
-        </a>
-      </header>
-      {page}
+      <Panorama home={home} />
+      <Controls home={home} />
+      <main key={location.pathname}>
+        {route.kind === "tool" ? (
+          <ToolPage tool={route.tool} spec={route.spec} />
+        ) : route.kind === "home" ? (
+          <HomePage />
+        ) : route.kind === "deprecated" ? (
+          <DeprecatedPage search={location.search} />
+        ) : (
+          <NotFoundPage />
+        )}
+      </main>
+      <footer>
+        <span>© Axiom 2026</span>
+        <a href="#home">Back to top ↑</a>
+      </footer>
     </>
   );
 }

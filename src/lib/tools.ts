@@ -1,47 +1,110 @@
-/*
- * The single source of truth for the studio's tools.
- *
- * Everything that lists the tools — the homepage's tool bars and hero tags, the
- * static meta in index.html, the page descriptions — reads its entries and its
- * count from this one array. Adding a tool here updates every list and every
- * count; nothing counts entries anywhere else.
- */
-
-export interface Tool {
-  /** Clean route, e.g. "/vfsx". */
-  href: string;
-  /** Tool wordmark, lowercase. */
-  name: string;
-  /** The `data-sc-reveal-at` window of the home page's tool bar, "start peak". */
-  revealAt: string;
-}
-
-export const TOOLS: readonly Tool[] = [
-  { href: "/vfsx", name: "vfsx", revealAt: "0.04 0.22" },
-  { href: "/poly", name: "poly", revealAt: "0.16 0.34" },
-  { href: "/knit", name: "knit", revealAt: "0.28 0.46" },
-  { href: "/honeybun", name: "honeybun", revealAt: "0.40 0.58" },
-  { href: "/zappr", name: "zappr", revealAt: "0.52 0.70" },
-  { href: "/axiom64", name: "axiom64", revealAt: "0.64 0.82" },
-];
-
-/** Spelled-out counts for the phrase; beyond the table, the number itself. */
-const COUNT_WORDS: readonly string[] = [
-  "zero", "one", "two", "three", "four", "five", "six", "seven", "eight",
-  "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen",
-  "sixteen", "seventeen", "eighteen", "nineteen", "twenty",
-];
-
-/** "a, b and c" — the house style does not use a serial comma. */
-export function joinAnd(items: readonly string[]): string {
-  if (items.length === 0) return "";
-  if (items.length === 1) return items[0]!;
-  return items.slice(0, -1).join(", ") + " and " + items[items.length - 1]!;
-}
-
-/** "four tools: vfsx, poly, knit and honeybun" */
-export function toolsPhrase(): string {
-  const count = TOOLS.length;
-  const word = count < COUNT_WORDS.length ? COUNT_WORDS[count]! : String(count);
-  return `${word} tools: ${joinAnd(TOOLS.map((t) => t.name))}`;
-}
+export const tools = [
+  {
+    name: "vfsx",
+    description:
+      "Pack a folder into a single signed archive that anyone can verify.",
+    file: "vfsxspec.md",
+    palette: ["#48263b", "#914348", "#e1814d", "#ffca76", "#ffe7a7"],
+    pixels: `
+..4444444444444444..
+.455555555555555554.
+.452222222222222234.
+.453433133133134334.
+.453343133133143334.
+.453134333133431334.
+.4531334aaaa4313334.
+.4531331a55a3131334.
+.4531331a51a3131334.
+.4531331a11a3131334.
+.4531334aaaa4313334.
+.453134331133431334.
+.453343133133143334.
+.453433133133134334.
+.452222222222222234.
+.444444444444444443.
+..2222222222222222.`,
+  },
+  {
+    name: "poly",
+    description:
+      "Build and manage packages for Rust, C, C++ and Go with one manifest.",
+    file: "polyspec.md",
+    palette: ["#372366", "#7052b3", "#a782ed", "#d1b4ff", "#fbdaff"],
+    pixels: `
+.........55.........
+.......554444.......
+.....5544444444.....
+....533444444422....
+....533334442222....
+....533333122222....
+....533333122222....
+....533333122222....
+....153333122221....
+..5544153312215444..
+55444444111154444444
+53344444415544444422
+53333442213344442222
+53333312213333122222
+53333312213333122222
+53333312213333122222
+.533331221333312222.
+...53312213333122...
+.....5122..3311.....`,
+  },
+  {
+    name: "honeybun",
+    description:
+      "Install packages, bundle JavaScript and run tests with one binary.",
+    file: "honeyspec.md",
+    palette: ["#6f303f", "#b75137", "#ed8943", "#ffbc62", "#fff0b7"],
+    pixels: `
+.......444444.......
+.....4555555554.....
+...4555443334554....
+..455433333333455...
+..5433355555433454..
+.543355544455533454.
+.543354333334553354.
+4543543334333455343.
+45335433555333453443
+45335433445533454343
+45335443335433454343
+35433554334334554343
+35543355555555433443
+.3554333444433334432
+.3355543333334454322
+..33345555555543322.
+...333344444333322..
+....2233333333222...
+......222222222.....`,
+  },
+  {
+    name: "zappr",
+    description:
+      "Write native apps in a compiled language with a built-in UI toolkit.",
+    file: "zapspec.md",
+    palette: ["#882d58", "#e65243", "#ff9731", "#ffd75f", "#fffbd4"],
+    pixels: `
+..........55555555..
+.........55444443...
+........55444443....
+.......55444443.....
+......55444443......
+.....55444443.......
+....55444443........
+...5544444555555555.
+..5544444444444443..
+.5544444444444432...
+.533333444444432....
+..2222544444432.....
+.....554444432......
+.....5444432........
+....5544432.........
+....544432..........
+...55432............
+...5432.............
+..532...............
+..2.................`,
+  },
+] as const;
+export type Tool = (typeof tools)[number];
